@@ -1,0 +1,79 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Estudiante {
+  id        Int       @id @default(autoincrement())
+  cedula    String    @unique
+  nombre    String
+  curso     Curso?    @relation(fields: [cursoId], references: [id])
+  cursoId   Int?
+  tutorias  Tutoria[]
+}
+
+model Curso {
+  id        Int          @id @default(autoincrement())
+  nombre    String
+  estudiantes Estudiante[]
+  materias   CursoMateria[]
+}
+
+model Materia {
+  id        Int            @id @default(autoincrement())
+  nombre    String
+  tutores   Tutor[]
+  cursos    CursoMateria[]
+  tutorias  Tutoria[]
+}
+
+model CursoMateria {
+  id         Int      @id @default(autoincrement())
+  curso      Curso    @relation(fields: [cursoId], references: [id])
+  cursoId    Int
+  materia    Materia  @relation(fields: [materiaId], references: [id])
+  materiaId  Int
+}
+
+model Tutor {
+  id         Int        @id @default(autoincrement())
+  nombre     String
+  materia    Materia?   @relation(fields: [materiaId], references: [id])
+  materiaId  Int?
+  horarios   Horario[]
+  tutorias   Tutoria[]
+}
+
+model Horario {
+  id          Int        @id @default(autoincrement())
+  tutor       Tutor       @relation(fields: [tutorId], references: [id])
+  tutorId     Int
+  diaSemana   String
+  horaInicio  String
+  horaFin     String
+  disponible  Boolean     @default(true)
+  tutorias    Tutoria[]
+}
+
+model Tutoria {
+  id            Int        @id @default(autoincrement())
+  estudiante    Estudiante  @relation(fields: [estudianteId], references: [id])
+  estudianteId  Int
+  tutor         Tutor       @relation(fields: [tutorId], references: [id])
+  tutorId       Int
+  materia       Materia     @relation(fields: [materiaId], references: [id])
+  materiaId     Int
+  horario       Horario     @relation(fields: [horarioId], references: [id])
+  horarioId     Int
+  fechaCreacion DateTime    @default(now())
+}
